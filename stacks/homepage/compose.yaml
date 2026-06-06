@@ -8,7 +8,7 @@ services:
     ports:
       - "3002:3000"
     volumes:
-      - /opt/docker/homepage/config
+      - /opt/docker/homepage/config:/app/config
     environment:
       HOMEPAGE_ALLOWED_HOSTS: "homepage.home.arpa,<docker01-ip>:3002"
     labels:
