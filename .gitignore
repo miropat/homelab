@@ -1,0 +1,27 @@
+# Environment files and secrets
+**/.env
+**/.env.*
+!**/.env.example
+**/stack.env
+**/secrets/
+
+# Certificates and private keys
+**/*.key
+**/*.pem
+**/*.pfx
+**/*.p12
+
+# Runtime data and databases
+**/data/
+**/backup/
+**/backups/
+**/*.db
+**/*.sqlite
+**/*.sqlite3
+**/*.log
+
+# Editor and operating-system files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
