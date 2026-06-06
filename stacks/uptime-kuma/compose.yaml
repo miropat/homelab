@@ -4,8 +4,8 @@ services:
     restart: unless-stopped
     volumes:
       - type: bind
-      - source: /opt/docker/uptime-kuma/data
-      - target: /app/data
+      source: /opt/docker/uptime-kuma/data
+      target: /app/data
     ports:
       - "3001:3001"
     networks:
