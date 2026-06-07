@@ -28,6 +28,8 @@ services:
 
 volumes:
   mealie-data:
+    external: true
+    name: mealie_mealie-data
 
 networks:
   proxy:
