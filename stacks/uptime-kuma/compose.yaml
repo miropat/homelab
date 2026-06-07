@@ -8,6 +8,15 @@ services:
         target: /app/data
     ports:
       - "3001:3001"
+    extra_hosts:
+      - "homepage.home.arpa=192.168.1.184"
+      - "traefik.home.arpa=192.168.1.184"
+      - "portainer.home.arpa=192.168.1.184"
+      - "kuma.home.arpa=192.168.1.184"
+      - "pdf.home.arpa=192.168.1.184"
+      - "mealie.home.arpa=192.168.1.184"
+      - "tools.home.arpa=192.168.1.184"
+      - "speedtest.home.arpa=192.168.1.184"
     networks:
       - proxy
     labels:
