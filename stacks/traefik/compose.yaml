@@ -12,8 +12,15 @@ services:
       - "443:443"
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock:ro
-      - ./certs:/certs:ro
-      - ./dynamic:/dynamic:ro
+#      - ./certs:/certs:ro
+ #     - ./dynamic:/dynamic:ro
+      - ./acme:/acme
+
+    environment:
+      - DUCKDNS_TOKEN=2c229f9b-6697-40ca-a9ed-55cb91e07574
+      - DUCKDNS_PROPAGATION_TIMEOUT=180
+      - DUCKDNS_POLLING_INTERVAL=15
+
     command:
       - "--entrypoints.web.address=:80"
       - "--entrypoints.web.http.redirections.entrypoint.to=websecure"
@@ -21,17 +28,25 @@ services:
       - "--entrypoints.web.http.redirections.entrypoint.permanent=true"
       - "--entrypoints.websecure.address=:443"
       - "--entrypoints.websecure.http.tls=true"
-      - "--providers.file.filename=/dynamic/tls.yaml"
+  #    - "--providers.file.filename=/dynamic/tls.yaml"
       - "--providers.docker=true"
       - "--providers.docker.exposedbydefault=false"
       - "--providers.docker.network=proxy"
       - "--api.dashboard=true"
       - "--api.insecure=false"
-      - "--log.level=INFO"
+      - "--log.level=DEBUG"
       - "--accesslog=true"
+      - "--certificatesresolvers.duckdns.acme.email=miropatrakka@gmail.com"
+      - "--certificatesresolvers.duckdns.acme.storage=/acme/acme.json"
+      - "--certificatesresolvers.duckdns.acme.dnschallenge.provider=duckdns"
+      - "--certificatesresolvers.duckdns.acme.dnschallenge.delaybeforecheck=120"
+#      - "--entrypoints.websecure.http.tls.certresolver=duckdns"
+ #     - "--entrypoints.websecure.http.tls.domains[0].main=mirolab.duckdns.org"
+  #    - "--entrypoints.websecure.http.tls.domains[0].sans=*.mirolab.duckdns.org"
+
     labels:
       - "traefik.enable=true"
-      - "traefik.http.routers.traefik.rule=Host(`traefik.home.arpa`)"
+      - "traefik.http.routers.traefik.rule=Host(`traefik.mirolab.duckdns.org`)"
       - "traefik.http.routers.traefik.entrypoints=websecure"
       - "traefik.http.routers.traefik.service=api@internal"
       - "traefik.http.routers.traefik.tls=true"
@@ -46,10 +61,12 @@ services:
       - proxy
     labels:
       - "traefik.enable=true"
-      - "traefik.http.routers.whoami.rule=Host(`whoami.home.arpa`)"
+      - "traefik.http.routers.whoami.rule=Host(`whoami.mirolab.duckdns.org`)"
       - "traefik.http.routers.whoami.entrypoints=websecure"
       - "traefik.http.routers.whoami.tls=true"
-
+      - "traefik.http.routers.whoami.tls.certresolver=duckdns"
+#      - "traefik.http.routers.whoami.tls.domains[0].main=mirolab.duckdns.org"
+      - "traefik.http.routers.whoami.tls.domains[0].sans=*.mirolab.duckdns.org"
 networks:
   proxy:
     name: proxy
