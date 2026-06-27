@@ -13,7 +13,7 @@ services:
       HOMEPAGE_ALLOWED_HOSTS: "homepage.home.arpa,<docker01-ip>:3002"
     labels:
       - "traefik.enable=true"
-      - "traefik.http.routers.homepage.rule=Host(`homepage.home.arpa`)"
+      - "traefik.http.routers.homepage.rule=Host(`homepage.sampolab.xyz`)"
       - "traefik.http.routers.homepage.entrypoints=websecure"
       - "traefik.http.routers.homepage.tls=true"
       - "traefik.http.services.homepage.loadbalancer.server.port=3000"
