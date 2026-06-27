@@ -14,7 +14,7 @@ services:
       - proxy
     labels:
       - "traefik.enable=true"
-      - "traefik.http.routers.pdf.rule=Host(`pdf.home.arpa`)"
+      - "traefik.http.routers.pdf.rule=Host(`pdf.sampolab.xyz`)"
       - "traefik.http.routers.pdf.entrypoints=websecure"
       - "traefik.http.routers.pdf.tls=true"
       - "traefik.http.services.pdf.loadbalancer.server.port=8080"

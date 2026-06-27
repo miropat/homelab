@@ -9,7 +9,7 @@ services:
       - "3000:3000"
     labels:
       - "traefik.enable=true"
-      - "traefik.http.routers.openspeedtest.rule=Host(`speedtest.home.arpa`)"
+      - "traefik.http.routers.openspeedtest.rule=Host(`speedtest.sampolab.xyz`)"
       - "traefik.http.routers.openspeedtest.entrypoints=websecure"
       - "traefik.http.routers.openspeedtest.tls=true"
       - "traefik.http.services.openspeedtest.loadbalancer.server.port=3000"

@@ -7,7 +7,7 @@ services:
       - proxy
     labels:
       - "traefik.enable=true"
-      - "traefik.http.routers.it-tools.rule=Host(`tools.home.arpa`)"
+      - "traefik.http.routers.it-tools.rule=Host(`tools.sampolab.xyz`)"
       - "traefik.http.routers.it-tools.entrypoints=websecure"
       - "traefik.http.routers.it-tools.tls=true"
       - "traefik.http.services.it-tools.loadbalancer.server.port=80"

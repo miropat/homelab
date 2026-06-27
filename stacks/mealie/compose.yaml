@@ -16,12 +16,12 @@ services:
       PUID: 1000
       PGID: 1000
       TZ: Europe/Helsinki
-      BASE_URL: "https://mealie.home.arpa"
+      BASE_URL: "https://mealie.sampolab.xyz"
     networks:
       - proxy
     labels:
       - "traefik.enable=true"
-      - "traefik.http.routers.mealie.rule=Host(`mealie.home.arpa`)"
+      - "traefik.http.routers.mealie.rule=Host(`mealie.sampolab.xyz`)"
       - "traefik.http.routers.mealie.entrypoints=websecure"
       - "traefik.http.routers.mealie.tls=true"
       - "traefik.http.services.mealie.loadbalancer.server.port=9000"
