@@ -10,7 +10,8 @@ services:
     volumes:
       - /opt/docker/homepage/config:/app/config
     environment:
-      HOMEPAGE_ALLOWED_HOSTS: "homepage.home.arpa,<docker01-ip>:3002"
+      HOMEPAGE_ALLOWED_HOSTS: "homepage.sampolab.xyz,<docker01-ip>:3002"
+
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.homepage.rule=Host(`homepage.sampolab.xyz`)"
