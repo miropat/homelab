@@ -1,0 +1,92 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  - job_name: "prometheus"
+    static_configs:
+      - targets:
+          - "prometheus:9090"
+
+  - job_name: "monitor01-node"
+    static_configs:
+      - targets:
+          - "192.168.1.189:9100"
+
+  - job_name: "blackbox-http"
+    metrics_path: /probe
+    params:
+      module:
+        - http_2xx
+    static_configs:
+      - targets:
+
+          - "https://homepage.sampolab.xyz"
+          - "https://tools.sampolab.xyz"
+          - "https://kuma.sampolab.xyz"
+          - "https://mealie.sampolab.xyz"
+          - "http://192.168.1.254:8123"
+          - "https://192.168.1.50:8006"
+          - "http://192.168.1.252:8080"
+
+
+    relabel_configs:
+      - source_labels:
+          - __address__
+        target_label: __param_target
+      - source_labels:
+          - __param_target
+        target_label: instance
+      - target_label: __address__
+        replacement: "blackbox-exporter:9115"
+
+  - job_name: "pdf.sampolab.xyz"
+    metrics_path: /probe
+    params:
+      module:
+        - http_2xx
+    static_configs:
+      - targets:
+          - "https://pdf.sampolab.xyz"
+    relabel_configs:
+      - source_labels:
+          - __address__
+        target_label: __param_target
+      - source_labels:
+          - __param_target
+        target_label: instance
+      - target_label: __address__
+        replacement: "blackbox-exporter:9115"
+
+  - job_name: "blackbox-dns"
+    metrics_path: /probe
+    params:
+      module:
+        - dns_tcp
+    static_configs:
+      - targets:
+          - "192.168.1.189"
+    relabel_configs:
+      - source_labels:
+          - __address__
+        target_label: __param_target
+      - source_labels:
+          - __param_target
+        target_label: instance
+      - target_label: __address__
+        replacement: "blackbox-exporter:9115"
+
+  - job_name: "docker01-node"
+    static_configs:
+      - targets:
+          - "192.168.1.184:9100"
+
+  - job_name: "docker01-cadvisor"
+    static_configs:
+      - targets:
+          - "192.168.1.184:8081"
+
+  - job_name: "proxmox-nodes"
+    static_configs:
+      - targets:
+          - "192.168.1.50:9100"
