@@ -1,0 +1,24 @@
+---
+- name: Collect basic system information
+  hosts: linux_servers
+  gather_facts: true
+
+
+  tasks:
+    - name: Display Operating system
+      ansible.builtin.debug:
+        msg: "Kernel: {{ ansible_kernel }} "
+
+
+    - name: Display memory
+      ansible.builtin.debug:
+        msg: "Memory: {{ ansible_memtotal_mb }} MB"
+
+    - name: Display processor count
+      ansible.builtin.debug:
+        msg: "Virtual CPUS: {{ ansible_processor_vcpus }}"
+
+    - name: Display primary IPv4 address
+      ansible.builtin.debug:
+        msg: "Primary IPv4: {{ ansible_default_ipv4.address }}"
+

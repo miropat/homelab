@@ -1,0 +1,22 @@
+---
+- name: Update Debian and Ubuntu servers
+  hosts: linux_servers
+  become: true
+
+  tasks: 
+    - name: Refresh APT package cache
+      ansible.builtin.apt: 
+        update_cache: true
+        cache_valid_time: 3600
+
+    - name: Install available package upgrades
+      ansible.builtin.apt:
+        upgrade: safe
+
+    - name: Remove packages that are no longer required
+      ansible.builtin.apt:
+        autoremove: yes
+
+    - name: Remove old package files from the local cache
+      ansible.builtin.apt:
+        autoclean: true
