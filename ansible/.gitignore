@@ -1,0 +1,6 @@
+*.retry
+.vault_pass
+vault-password.txt
+*.log
+__pycache__/
+.venv/

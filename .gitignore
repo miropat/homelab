@@ -25,3 +25,36 @@
 .idea/
 .DS_Store
 Thumbs.db
+
+
+# Ansible temporary and retry files
+*.retry
+*.log
+__pycache__/
+.venv/
+
+# Ansible Vault password files
+.vault_pass
+.vault-password
+vault-password.txt
+vault_pass.txt
+
+# SSH private keys
+id_rsa
+id_rsa.*
+id_ed25519
+id_ed25519.*
+*.pem
+
+# Local secrets and environment files
+.env
+.env.*
+secrets.yml
+secrets.yaml
+
+# Keep example files
+!secrets.example.yml
+!secrets.example.yaml
+
+# VS Code local workspace settings
+.vscode/settings.json
