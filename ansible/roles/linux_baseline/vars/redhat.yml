@@ -1,0 +1,7 @@
+---
+linux_admin_group: "wheel"
+ssh_service_name: "sshd"
+
+baseline_packages:
+  - sudo
+  - openssh-server

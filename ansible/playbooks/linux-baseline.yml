@@ -1,0 +1,11 @@
+---
+- name: Apply Linux access and SSH Baseline
+  hosts: linux_servers
+  become: true
+  gather_facts: true
+
+  serial: 1
+  any_errors_fatal: true
+
+  roles:
+    - role: linux_baseline

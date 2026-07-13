@@ -1,0 +1,7 @@
+---
+linux_admin_group: "sudo"
+ssh_service_name: "ssh"
+
+baseline_packages:
+  - sudo
+  - openssh-server

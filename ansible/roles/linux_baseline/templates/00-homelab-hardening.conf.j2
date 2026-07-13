@@ -1,0 +1,9 @@
+# managed by ansible
+# Manual changes may be overwritten
+
+PubkeyAuthentication yes
+PermitRootLogin {{ ssh_permit_root_login }}
+PermitEmptyPasswords no
+
+PasswordAuthentication {{ 'yes' if ssh_password_authentication else 'no'}}
+KbdInteractiveAuthentication {{ 'yes' if ssh_password_authentication else 'no' }}

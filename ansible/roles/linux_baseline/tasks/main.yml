@@ -1,0 +1,145 @@
+---
+- name: Validate supported Linux family
+  ansible.builtin.assert:
+    that:
+      - ansible_facts["os_family"] in ["Debian", "RedHat"]
+    fail_msg: >-
+      Unsupported OS family {{ ansible_facts["os_family"] }} on
+      {{ inventory_hostname }}.
+    success_msg: >-
+      {{ inventory_hostname }} uses supported OS family
+      {{ ansible_facts["os_family"] }}
+
+- name: Load OS-specific baseline variables
+  ansible.builtin.include_vars:
+    file: "{{ role_path }}/vars/{{ ansible_facts['os_family'] | lower }}.yml"
+
+- name: Install baseline access packages
+  ansible.builtin.package:
+    name: "{{ baseline_packages }}"
+    state: present
+
+
+- name: Ensure SSH service is enabled and running
+  ansible.builtin.service:
+    name: "{{ ssh_service_name }}"
+    enabled: true
+    state: started
+
+- name: Ensure Ansible automation account exists
+  ansible.builtin.user:
+    name: "{{ ansible_service_user }}"
+    create_home: true
+    shell: "/bin/bash"
+    groups:
+      - "{{ linux_admin_group }}"
+    append: true
+    state: present
+
+
+- name: install ansible automation public keys
+  ansible.posix.authorized_key:
+    user: "{{ ansible_service_user }}"
+    key: "{{ item }}"
+    state: present
+    manage_dir: true
+    exclusive: false
+  loop: "{{ ansible_service_public_keys }}"
+  no_log: false
+
+- name: Configure passwordless sudo for ansible automation
+  ansible.builtin.copy:
+    dest: "/etc/sudoers.d/90-{{ ansible_service_user }}"
+    content: |
+      {{ ansible_service_user }} ALL=(ALL) NOPASSWD: ALL
+    owner: root
+    group: root
+    mode: "0440"
+    validate: "/usr/sbin/visudo -cf %s"
+
+
+- name: Ensure personal administrator account exists
+  ansible.builtin.user:
+    name: "{{ homelab_admin_user }}"
+    create_home: true
+    shell: "{{ homelab_admin_shell }}"
+    groups: 
+      - "{{linux_admin_group}}"
+    append: true
+
+- name: Install personal administrator public keys
+  ansible.posix.authorized_key:
+    user: "{{ homelab_admin_user }}"
+    key: "{{ item }}"
+    state: present
+    manage_dir: true
+    exclusive: false
+  loop: "{{ homelab_admin_public_keys }}"
+  no_log: false
+
+- name: Configure sudo access for personal administrator
+  ansible.builtin.copy:
+    dest: "/etc/sudoers.d/90-{{ homelab_admin_user }}"
+    content: |
+      {{ homelab_admin_user }} ALL=(ALL) {{ 'NOPASSWD: ' if homelab_admin_passwordless_sudo else '' }}ALL
+    owner: root
+    group: root
+    mode: "0440"
+    validate: "/usr/sbin/visudo -cf %s"
+
+- name: Ensure SSH drop-in directory exists
+  ansible.builtin.file:
+    path: "/etc/ssh/sshd_config.d"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Deploy SSH hardening configuration
+  ansible.builtin.template:
+    src: "00-homelab-hardening.conf.j2"
+    dest: "/etc/ssh/sshd_config.d/00-homelab-hardening.conf"
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Reload SSH
+
+- name: Validate complete SSH configuration
+  ansible.builtin.command:
+    cmd: "/usr/sbin/sshd -t"
+  changed_when: false
+  when: not ansible_check_mode
+
+- name: Read effective SSH configuration
+  ansible.builtin.command:
+    cmd: "/usr/sbin/sshd -T"
+  register: sshd_effective_configuration
+  changed_when: false
+  when: not ansible_check_mode
+
+- name: Verify effective SSH hardening settings
+  ansible.builtin.assert:
+    that:
+      - "'pubkeyauthentication yes' in sshd_effective_configuration.stdout_lines"
+      - >-
+        ('permitrootlogin ' ~ ssh_permit_root_login)
+        in sshd_effective_configuration.stdout_lines
+      - "'permitemptypasswords no' in sshd_effective_configuration.stdout_lines"
+      - >-
+        ('passwordauthentication ' ~
+        ('yes' if ssh_password_authentication else 'no'))
+        in sshd_effective_configuration.stdout_lines
+    fail_msg: >-
+      The effective SSH configuration does not match the requested
+      hardening settings. SSH will not be reloaded.
+  when: not ansible_check_mode
+
+- name: Apply pending SSH handler
+  ansible.builtin.meta: flush_handlers
+  when: not ansible_check_mode
+
+- name: Verify Ansible can reconnect
+  ansible.builtin.wait_for_connection:
+    delay: 2
+    timeout: 30
+  when: not ansible_check_mode

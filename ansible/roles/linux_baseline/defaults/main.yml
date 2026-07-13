@@ -1,0 +1,22 @@
+---
+# Personal administrator account
+homelab_admin_user: "jansku"
+homelab_admin_shell: "/bin/bash"
+
+# Public keys allowed to access the personal administrator account
+homelab_admin_public_keys: [ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDGKN4b81FpbafclE0eVW9yQfm/NvPLNwPFiAA7CUdQl jansku@LAPTOP-E3QMF0OS]
+
+# false = sudo asks for the personal user's local password
+# true  = personal user receives passwordless sudo
+homelab_admin_passwordless_sudo: false
+
+# Automation account
+ansible_service_user: "ansible"
+ansible_service_public_keys: [ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIK41k9twfUoKtVzD98OEghdhopC1Y5l1KPiYz3YMaHMX ansible-control]
+
+# SSH hardening
+ssh_permit_root_login: "no"
+
+# Keep password authentication enabled during the first deployment.
+# Change this to false only after key authentication is verified.
+ssh_password_authentication: true
