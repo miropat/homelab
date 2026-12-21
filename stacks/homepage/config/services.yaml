@@ -61,7 +61,7 @@
     - Unifi Controller:
         href: https://192.168.1.184:8443
         icon: unifi.png
-        decription: UniFi Network Application
+        description: UniFi Network Application
 
     - OpenSpeedTest:
         icon: mdi-speedometer
