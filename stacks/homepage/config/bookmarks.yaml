@@ -1,0 +1,23 @@
+---
+# For configuration options and examples, please see:
+# https://gethomepage.dev/configs/bookmarks
+
+- Developer:
+    - Github:
+        - icon: si-github
+          href: https://github.com/
+    - ChatGPT:
+        - icon: si-openai
+          href: https://chatgpt.com/
+- Social:
+    - Reddit:
+        - icon: si-reddit
+          href: https://reddit.com/
+
+- Entertainment:
+    - YouTube:
+        - icon: si-youtube
+          href: https://youtube.com/
+    - Satakunnan kansa:
+        - icon: mdi-newspaper-variant-outline
+          href: https://www.satakunnankansa.fi/

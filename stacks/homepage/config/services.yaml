@@ -1,0 +1,94 @@
+---
+# For configuration options and examples, please see:
+# https://gethomepage.dev/configs/services/
+- Infrastructure:
+    - Proxmox:
+        icon: proxmox.png
+        href: https://192.168.1.50:8006
+        description: Virtualization host
+
+    - PBS:
+        icon: proxmox.png
+        href: https://192.168.1.55:8007
+        description: Homelab server backups
+
+    - Portainer:
+        icon: portainer.png
+        href: https://portainer.home.arpa
+        description: Docker management
+
+    - Traefik:
+        icon: traefik.png
+        href: https://traefik.home.arpa
+        description: Reverse proxy dashboard
+
+    - Home Assistant:
+        icon: home-assistant.png
+        href: http://192.168.1.254:8123
+        description: Home automation
+
+
+- Utilities:
+    - IT-Tools:
+        icon: mdi-tools
+        href: https://tools.sampolab.xyz
+        description: Browser-based IT utilities
+
+    - Stirling PDF:
+        icon: stirling-pdf.png
+        href: https://pdf.sampolab.xyz
+        description: Browser-based PDF tools
+
+    - Mealie:
+        icon: mealie.png
+        href: https://mealie.sampolab.xyz
+        description: Recipes and meal planning
+
+    - SparkyFitness:
+        icon: sparky.png
+        href: https://food.sampolab.xyz
+        description: Fitness and calorie tracker
+    - Documentation:
+        icon: wikijs.png
+        href: https://wiki-secure.home.arpa/
+        description: Homelab related docs etc
+
+- Network:
+    - EdgeRouterX:
+        icon: si-ubiquity
+        href: http://192.168.1.253
+        description: EdgeRouter Management
+    - Unifi Controller:
+        href: https://192.168.1.184:8443
+        icon: unifi.png
+        decription: UniFi Network Application
+
+    - OpenSpeedTest:
+        icon: mdi-speedometer
+        href: https://speedtest.sampolab.xyz
+        description: Local network bandwidth test
+
+- Monitoring:
+    - Grafana:
+        href: http://grafana.home.arpa:3000
+        description: Metrics dashboards for homelab
+        icon: grafana.png
+        #ping: http://192.168.1.185:3000
+
+    - Prometheus:
+        href: http://prometheus.home.arpa:9090
+        description: Metrics database and scrape targets
+        icon: prometheus.png
+        #ping: http://192.168.1.185:9090
+
+    - Blackbox Exporter:
+        href: http://blackbox.home.arpa:9115
+        description: HTTP, DNS and endpoint probes
+        icon: prometheus.png
+        #ping: http://192.168.1.185:9115
+
+    - Uptime Kuma:
+        href: https://kuma.sampolab.xyz
+        description: External-style uptime checks
+        icon: uptime-kuma.png
+       # ping: https://kuma.sampolab.xyz
