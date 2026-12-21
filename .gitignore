@@ -58,3 +58,10 @@ secrets.yaml
 
 # VS Code local workspace settings
 .vscode/settings.json
+
+#Docker stack
+# Homepage runtime files and backups
+/stacks/homepage/config/logs/
+/stacks/homepage/config/*.bak.*
+/stacks/homepage/config/*.save
+/stacks/homepage/config/*.tmp
