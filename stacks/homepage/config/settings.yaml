@@ -5,6 +5,3 @@
 providers:
   openweathermap: openweathermapapikey
   weatherapi: weatherapiapikey
-
-test_key: example
-test_key: duplicate
