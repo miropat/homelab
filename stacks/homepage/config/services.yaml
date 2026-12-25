@@ -73,22 +73,22 @@
         href: http://grafana.home.arpa:3000
         description: Metrics dashboards for homelab
         icon: grafana.png
-        #ping: http://192.168.1.185:3000
+        # ping: http://192.168.1.185:3000
 
     - Prometheus:
         href: http://prometheus.home.arpa:9090
         description: Metrics database and scrape targets
         icon: prometheus.png
-        #ping: http://192.168.1.185:9090
+        # ping: http://192.168.1.185:9090
 
     - Blackbox Exporter:
         href: http://blackbox.home.arpa:9115
         description: HTTP, DNS and endpoint probes
         icon: prometheus.png
-        #ping: http://192.168.1.185:9115
+        # ping: http://192.168.1.185:9115
 
     - Uptime Kuma:
         href: https://kuma.sampolab.xyz
         description: External-style uptime checks
         icon: uptime-kuma.png
-       # ping: https://kuma.sampolab.xyz
+        # ping: https://kuma.sampolab.xyz
