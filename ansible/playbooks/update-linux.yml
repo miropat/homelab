@@ -14,6 +14,8 @@
   gather_facts: false
   become: true
   serial: 1
+  # Unreachable results bypass rescue. Check them explicitly in the report.
+  ignore_unreachable: true
   tasks:
     # Defer failures until reporting so a failed batch cannot stop later hosts.
     - name: Run package maintenance
@@ -25,6 +27,7 @@
               ansible.builtin.apt:
                 update_cache: true
                 cache_valid_time: 3600
+              register: apt_cache
 
             - name: Install safe upgrades
               ansible.builtin.apt:
@@ -34,10 +37,12 @@
             - name: Clean obsolete package files
               ansible.builtin.apt:
                 autoclean: true
+              register: apt_clean
 
             - name: Remove unused APT dependencies
               ansible.builtin.apt:
                 autoremove: true
+              register: apt_remove
               tags: [never, cleanup]
 
         - name: Update DNF systems
@@ -53,6 +58,7 @@
             - name: Remove unused DNF dependencies
               ansible.builtin.dnf:
                 autoremove: true
+              register: dnf_remove
               tags: [never, cleanup]
       rescue:
         - name: Save the error for the final report
@@ -83,6 +89,7 @@
             (reboot_hint.rc != 1 or 'Reboot is required' not in reboot_hint.stdout)
 
         - name: Record reboot status
+          when: reboot_marker is reachable and reboot_hint is reachable
           ansible.builtin.set_fact:
             reboot_required: >-
               {{ reboot_marker.stat.exists if ansible_facts['pkg_mgr'] == 'apt'
@@ -97,7 +104,18 @@
   gather_facts: false
   tags: always
   tasks:
+    - name: Identify lost connections during rolling maintenance
+      ansible.builtin.set_fact:
+        maintenance_error: "Host became unreachable during maintenance"
+      when: >-
+        [apt_cache | default({}), apt_upgrade | default({}), apt_clean | default({}),
+         apt_remove | default({}), dnf_upgrade | default({}), dnf_remove | default({}),
+         reboot_marker | default({}), reboot_hint | default({})]
+        | select('unreachable') | list | length > 0
+
     - name: Summarize each server
+      vars:
+        upgrade: "{{ (apt_upgrade if ansible_facts['pkg_mgr'] == 'apt' else dnf_upgrade) | default({}) }}"
       ansible.builtin.debug:
         msg:
           host: "{{ inventory_hostname }}"
@@ -105,9 +123,9 @@
           package_manager: "{{ ansible_facts['pkg_mgr'] }}"
           check_mode: "{{ ansible_check_mode }}"
           packages_upgraded: >-
-            {{ 'unknown' if maintenance_error is defined else
-               'skipped' if 'cleanup' in ansible_run_tags else
-               (apt_upgrade is changed or dnf_upgrade is changed) }}
+            {{ 'unknown' if upgrade is failed or upgrade is unreachable else
+               'skipped' if not upgrade or upgrade is skipped else
+               upgrade is changed }}
           reboot_required: "{{ reboot_required | default('unknown') }}"
 
     - name: Fail hosts with maintenance errors
