@@ -26,6 +26,11 @@
         icon: home-assistant.png
         href: http://192.168.1.254:8123
         description: Home automation
+    
+    - Netbox:
+        icon: 
+        href: https://netbox.home.arpa/
+        description: Homelab Netbox
 
 
 - Utilities:
