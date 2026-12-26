@@ -26,6 +26,11 @@
         icon: home-assistant.png
         href: http://192.168.1.254:8123
         description: Home automation
+    
+    - NetBox:
+        icon: netbox.png
+        href: https://netbox.home.arpa/
+        description: Network infrastructure management
 
 
 - Utilities:
