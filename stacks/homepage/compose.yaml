@@ -1,4 +1,37 @@
 services:
+  homepage-config-sync:
+    image: alpine/git:latest
+    restart: unless-stopped
+    volumes:
+      - /opt/docker/homepage/config:/config
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        git init -q /tmp/repo
+        cd /tmp/repo
+        files="bookmarks.yaml services.yaml settings.yaml widgets.yaml"
+        while true; do
+          git fetch -q --no-tags --depth=1 https://github.com/miropat/homelab.git refs/heads/master
+          for file in $$files; do
+            git show "FETCH_HEAD:stacks/homepage/config/$$file" > "/tmp/$$file"
+            test -s "/tmp/$$file"
+          done
+          for file in $$files; do
+            dst="/config/$$file"
+            test -f "$$dst" && test ! -L "$$dst" || exit 1
+            if ! cmp -s "/tmp/$$file" "$$dst"; then
+              tmp=$$(mktemp /config/.sync.XXXXXX)
+              cp -p "$$dst" "$$tmp"
+              cat "/tmp/$$file" > "$$tmp"
+              cp -p "$$dst" "$$tmp.bak"
+              mv -f "$$tmp.bak" "$$dst.previous"
+              mv -f "$$tmp" "$$dst"
+              echo "Updated $$file"
+            fi
+          done
+          sleep 300
+        done
+
   homepage:
     image: ghcr.io/gethomepage/homepage:latest
     container_name: homepage
