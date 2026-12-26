@@ -27,10 +27,10 @@
         href: http://192.168.1.254:8123
         description: Home automation
     
-    - Netbox:
-        icon: 
+    - NetBox:
+        icon: netbox.png
         href: https://netbox.home.arpa/
-        description: Homelab Netbox
+        description: Network infrastructure management
 
 
 - Utilities:
