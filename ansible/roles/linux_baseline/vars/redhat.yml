@@ -5,3 +5,4 @@ ssh_service_name: "sshd"
 baseline_packages:
   - sudo
   - openssh-server
+  - dnf-plugins-core

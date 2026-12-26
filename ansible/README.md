@@ -70,6 +70,16 @@ Target only one host:
 ansible-playbook playbooks/update-linux.yml --limit docker01
 ```
 
+Run a limited trial with `--limit docker01,oracle01 --check` before running the same pair without `--check`. Check mode reports predicted changes and the current reboot status.
+
+Updates run one host at a time. Review failures in the final recap. No host reboots automatically. The RedHat baseline installs `dnf-plugins-core` for reboot checks. An unavailable check reports unknown.
+
+Dependency removal is opt-in. Preview cleanup separately, then omit `--check` after reviewing the removals.
+
+```bash
+ansible-playbook playbooks/update-linux.yml --tags cleanup --check --diff
+```
+
 ## Security
 
 Do not commit:

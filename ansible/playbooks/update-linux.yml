@@ -1,22 +1,116 @@
 ---
-- name: Update Debian and Ubuntu servers
+- name: Validate Linux package managers
   hosts: linux_servers
+  gather_facts: true
+  tags: always
+  tasks:
+    - name: Require a supported package manager
+      ansible.builtin.assert:
+        that: ansible_facts['pkg_mgr'] in ['apt', 'dnf']
+        fail_msg: "Unsupported package manager on {{ inventory_hostname }}: {{ ansible_facts['pkg_mgr'] }}"
+
+- name: Maintain one server at a time
+  hosts: linux_servers
+  gather_facts: false
   become: true
+  serial: 1
+  tasks:
+    # Defer failures until reporting so a failed batch cannot stop later hosts.
+    - name: Run package maintenance
+      block:
+        - name: Update APT systems
+          when: ansible_facts['pkg_mgr'] == 'apt'
+          block:
+            - name: Refresh APT package cache
+              ansible.builtin.apt:
+                update_cache: true
+                cache_valid_time: 3600
 
-  tasks: 
-    - name: Refresh APT package cache
-      ansible.builtin.apt: 
-        update_cache: true
-        cache_valid_time: 3600
+            - name: Install safe upgrades
+              ansible.builtin.apt:
+                upgrade: safe
+              register: apt_upgrade
 
-    - name: Install available package upgrades
-      ansible.builtin.apt:
-        upgrade: safe
+            - name: Clean obsolete package files
+              ansible.builtin.apt:
+                autoclean: true
 
-    - name: Remove packages that are no longer required
-      ansible.builtin.apt:
-        autoremove: yes
+            - name: Remove unused APT dependencies
+              ansible.builtin.apt:
+                autoremove: true
+              tags: [never, cleanup]
 
-    - name: Remove old package files from the local cache
-      ansible.builtin.apt:
-        autoclean: true
+        - name: Update DNF systems
+          when: ansible_facts['pkg_mgr'] == 'dnf'
+          block:
+            - name: Refresh metadata and upgrade installed packages
+              ansible.builtin.dnf:
+                name: '*'
+                state: latest
+                update_cache: true
+              register: dnf_upgrade
+
+            - name: Remove unused DNF dependencies
+              ansible.builtin.dnf:
+                autoremove: true
+              tags: [never, cleanup]
+      rescue:
+        - name: Save the error for the final report
+          ansible.builtin.set_fact:
+            maintenance_error: "{{ ansible_failed_task.name }} - {{ ansible_failed_result.msg | default('failed') }}"
+          tags: always
+
+    - name: Detect pending reboots
+      tags: always
+      block:
+        - name: Look for the Debian reboot marker
+          ansible.builtin.stat:
+            path: /var/run/reboot-required
+          when: ansible_facts['pkg_mgr'] == 'apt'
+          register: reboot_marker
+
+        - name: Check DNF reboot hint
+          ansible.builtin.command:
+            cmd: dnf needs-restarting -r
+          environment:
+            LC_ALL: C
+          check_mode: false
+          changed_when: false
+          when: ansible_facts['pkg_mgr'] == 'dnf'
+          register: reboot_hint
+          failed_when: >-
+            reboot_hint.rc != 0 and
+            (reboot_hint.rc != 1 or 'Reboot is required' not in reboot_hint.stdout)
+
+        - name: Record reboot status
+          ansible.builtin.set_fact:
+            reboot_required: >-
+              {{ reboot_marker.stat.exists if ansible_facts['pkg_mgr'] == 'apt'
+                 else reboot_hint.rc == 1 }}
+      rescue:
+        - name: Warn about an unavailable reboot check
+          ansible.builtin.debug:
+            msg: "WARNING - Reboot status unknown. {{ ansible_failed_result.msg | default('Check failed') }}"
+
+- name: Report Linux maintenance results
+  hosts: linux_servers
+  gather_facts: false
+  tags: always
+  tasks:
+    - name: Summarize each server
+      ansible.builtin.debug:
+        msg:
+          host: "{{ inventory_hostname }}"
+          os: "{{ ansible_facts['distribution'] }} {{ ansible_facts['distribution_version'] }}"
+          package_manager: "{{ ansible_facts['pkg_mgr'] }}"
+          check_mode: "{{ ansible_check_mode }}"
+          packages_upgraded: >-
+            {{ 'unknown' if maintenance_error is defined else
+               'skipped' if 'cleanup' in ansible_run_tags else
+               (apt_upgrade is changed or dnf_upgrade is changed) }}
+          reboot_required: "{{ reboot_required | default('unknown') }}"
+
+    - name: Fail hosts with maintenance errors
+      ansible.builtin.fail:
+        msg: "{{ maintenance_error }}"
+      when: maintenance_error is defined
