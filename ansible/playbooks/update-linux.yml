@@ -85,8 +85,8 @@
           when: ansible_facts['pkg_mgr'] == 'dnf'
           register: reboot_hint
           failed_when: >-
-            reboot_hint.rc != 0 and
-            (reboot_hint.rc != 1 or 'Reboot is required' not in reboot_hint.stdout)
+            reboot_hint is reachable and reboot_hint.rc | default(-1) != 0 and
+            (reboot_hint.rc | default(-1) != 1 or 'Reboot is required' not in reboot_hint.stdout | default(''))
 
         - name: Record reboot status
           when: reboot_marker is reachable and reboot_hint is reachable
@@ -97,7 +97,7 @@
       rescue:
         - name: Warn about an unavailable reboot check
           ansible.builtin.debug:
-            msg: "WARNING - Reboot status unknown. {{ ansible_failed_result.msg | default('Check failed') }}"
+            msg: "WARNING - Reboot status unknown. {{ ansible_failed_result.stderr | default(ansible_failed_result.msg | default('Check failed'), true) }}"
 
 - name: Report Linux maintenance results
   hosts: linux_servers
