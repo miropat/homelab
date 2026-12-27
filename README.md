@@ -27,17 +27,17 @@ Configuration repository for the Docker services hosted on the Proxmox VM named 
 
 ## Repository structure
 
-- `stacks/`: Docker Compose definitions
+- `stacks/`: Docker Compose definitions and application configuration
+- `ansible/`: Linux maintenance and planned configuration delivery
 - `docs/`: architecture, operations and recovery documentation
 - `scripts/`: validation and deployment helper scripts
 - `.github/workflows/`: GitHub Actions CI workflows
 
 ## Deployment workflow
 
-1. Create a branch.
-2. Edit a Compose file or documentation.
-3. Open a pull request.
-4. Allow GitHub Actions to validate the Compose files.
-5. Review and merge the pull request.
-6. Portainer retrieves the updated repository state and redeploys the affected stack.
-7. Confirm availability in Uptime Kuma.
+Review changes through a pull request and check validation before merging to `master`.
+
+- **Compose changes** — Portainer polls Git and manages stack deployments.
+- **Homepage YAML changes** — The current Compose definition includes a sync helper. After the planned handover, run Ansible manually from the control VM to deploy the reviewed files to docker01.
+
+Check service health and verify the intended change in the application. See [deployment architecture](docs/architecture.md) for the pilot, handover and recovery plan.

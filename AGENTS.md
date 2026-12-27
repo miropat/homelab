@@ -10,6 +10,7 @@ The primary learning objectives are:
 - Infrastructure as Code
 - GitOps and observability
 - Optimizing Developer workstation setup: Currently using VScode WSL with codex extension, Termius for managing all homelab hosts
+- Using AI agents and Matt Pococks skills efficiently. Feel free to quide me to better workflows
 
 ## Teaching preferences
 
